@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthBot AI - Your Healthcare Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .chat-bubble {
+            max-width: 75%;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .chat-bubble-user {
+            background-color: #007bff;
+            color: white;
+        }
+        .chat-bubble-bot {
+            background-color: #e9ecef;
+            color: #333;
+        }
+        .chat-bubble-warning {
+            background-color: #fffbeb;
+            color: #92400e;
+        }
+        #chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+        #chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background-color: #888;
+            border-radius: 50%;
+            display: inline-block;
+            animation: bounce 1.3s infinite;
+        }
+        .typing-indicator span:nth-of-type(2) {
+            animation-delay: 0.15s;
+        }
+        .typing-indicator span:nth-of-type(3) {
+            animation-delay: 0.3s;
+        }
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        .lang-btn.selected {
+    background: #2563eb; /* blue */
+    color: white;
+    border: 1px solid #2563eb;
+  }
+  .tab-btn.selected {
+    color: #2563eb !important;         /* Tailwind blue-600 */
+    border-bottom: 2px solid #2563eb !important;
+}
+        .tab-btn {
+    border-bottom: 2px solid transparent;
+    color: #6b7280; /* Tailwind gray-500 */
+    transition: color 0.2s, border-color 0.2s;
+}
+        .user-message {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+
+        .user-bubble {
+    background-color: #2563eb;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    display: inline-block;
+    max-width: 70%;
+    word-wrap: break-word;
+}
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 max-w-6xl">
+        <!-- Header -->
+        <header class="flex justify-between items-center py-4 border-b">
+            <div class="flex items-center space-x-3">
+                 <svg class="h-10 w-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 12l.01.01"></path><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="#007bff" opacity="0.2"></path><path fill="#fff" d="M11 7h2v6h-2zM11 15h2v2h-2z"></path></svg>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-900">HealthBot AI</h1>
+                    <p class="text-sm text-gray-500" data-translate-key="tagline">Your Healthcare Assistant</p>
+                </div>
+            </div>
+            <button class="border border-gray-300 rounded-lg px-4 py-2 text-sm font-medium flex items-center space-x-2 hover:bg-gray-100 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M4.545 6.714 4.11 8H3l1.862-5h1.284L8 8H6.833l-.435-1.286H4.545zm1.634-1.736L5.5 3.655 4.846 4.979h1.333z"/>
+                    <path d="M0 2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3H2a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2zm7.138 9.995c.193.301.402.583.63.846-.748.575-1.673 1.001-2.768 1.142V14h.002a1 1 0 0 1-.707.293 1 1 0 0 1-.707-.293v-.002h-.002v-1.142c-1.095-.14-2.02-.567-2.768-1.142.228-.263.437-.545.63-.846.72-.897 1.626-1.406 2.68-1.406s1.96.509 2.68 1.406z"/>
+                </svg>
+                <span data-translate-key="multilingualSupport">Multilingual Support</span>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="mt-8">
+             <div class="grid md:grid-cols-2 items-center gap-12">
+                <div class="text-center md:text-left">
+                    <h2 class="text-4xl md:text-5xl font-bold text-gray-900" data-translate-key="mainHeading">AI-Powered Healthcare Chatbot</h2>
+                    <p class="mt-4 text-lg text-gray-600" data-translate-key="subHeading"> bc b
+                        Get instant access to preventive healthcare information, understand symptoms, and stay updated with vaccination schedules. Available in multiple languages for rural and semi-urban communities.
+                    </p>
+                    <div class="mt-8 flex justify-center md:justify-start space-x-4">
+                        <button id="start-chat-btn" class="bg-blue-600 text-white font-semibold px-6 py-3 rounded-lg shadow-md hover:bg-blue-700 transition">
+                            <span data-translate-key="startChatting">Start Chatting</span>
+                        </button>
+                         <button id="browse-topics-btn" class="bg-white text-gray-700 font-semibold px-6 py-3 rounded-lg border border-gray-300 shadow-sm hover:bg-gray-100 transition">
+                            <span data-translate-key="browseTopicsBtn">Browse Topics</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-4 bg-gradient-to-br from-cyan-100 to-teal-200 rounded-3xl">
+                     <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <!-- Main robot elements -->
+                        <g transform="translate(100, 110) scale(1.2)">
+                            <!-- Body/Torso -->
+                            <path d="M -30 20 L -30 -30 Q -30 -40 -20 -40 L 20 -40 Q 30 -40 30 -30 L 30 20 Z" fill="#047857"/>
+                            <!-- Lab Coat -->
+                            <path d="M -35 -25 L -35 25 L 35 25 L 35 -25 L 20 -25   q   q           15 -35 0 -35 Q -15 -35 -20 -25 Z" fill="#FFFFFF"/>
+                            <path d="M -35 -25 L -20 -25 Q -15 -35 0 -35" stroke="#e5e7eb" stroke-width="2" fill="none"/>
+                            <path d="M 35 -25 L 20 -25 Q 15 -35 0 -35" stroke="#e5e7eb" stroke-width="2" fill="none"/>
+                            <!-- Neck -->
+                            <rect x="-5" y="-45" width="10" height="5" fill="#1f2937"/>
+                            <!-- Head -->
+                            <path d="M -25 -80 Q 0 -95 25 -80 L 20 -45 L -20 -45 Z" fill="#e5e7eb"/>
+                            <path d="M -22 -78 Q 0 -92 22 -78 L 18 -50 L -18 -50 Z" fill="#111827"/>
+                            <!-- Visor -->
+                            <path d="M -15 -75 L 15 -75 L 12 -55 L -12 -55 Z" fill="#10b981"/>
+                            <!-- Stethoscope -->
+                            <path d="M -15 -40 C -25 -20, 25 -20, 15 -40" stroke="#374151" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            <circle cx="-16" cy="-40" r="3" fill="#374151"/>
+                            <circle cx="16" cy="-40" r="3" fill="#374151"/>
+                            <path d="M 0 -25 L 0 5" stroke="#374151" stroke-width="2"/>
+                            <circle cx="0" cy="10" r="5" fill="#6b7280" stroke="#374151" stroke-width="1.5"/>
+
+                            <!-- Hands and Tablet -->
+                            <g transform="translate(0, 5)">
+                               <!-- Left Hand (gesturing) -->
+                               <path d="M 35 -10 L 45 -20 L 55 -15 L 50 0 Z" fill="#1f2937"/>
+                               <!-- Right Hand & Tablet -->
+                               <rect x="-60" y="-5" width="40" height="25" rx="3" fill="#4b5563"/>
+                               <path d="M -40 -10 L -30 -15 L -25 5 L -35 8 Z" fill="#1f2937"/>
+                            </g>
+                        </g>
+                        
+                        <!-- Chat Bubbles -->
+                        <g transform="translate(70, 50)">
+                            <rect x="0" y="0" width="45" height="20" rx="8" fill="#FFFFFF" class="shadow-md"/>
+                            <circle cx="10" cy="10" r="2" fill="#d1d5db"/>
+                            <circle cx="22" cy="10" r="2" fill="#d1d5db"/>
+                            <circle cx="34" cy="10" r="2" fill="#d1d5db"/>
+                        </g>
+                        <g transform="translate(90, 80)">
+                             <rect x="0" y="0" width="55" height="25" rx="8" fill="#38bdf8" class="shadow-md"/>
+                             <path d="M 10 8 H 45 M 10 16 H 35" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+
+            <!-- Chat Application -->
+             <div id="chatbox" ></div>
+
+            <div id="chat-app" class="mt-10 max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+                <!-- Tabs -->
+                <div class="border-b border-gray-200">
+                    <nav class="flex justify-center -mb-px" id="tab-buttons">
+                        <button class="tab-btn py-4 px-6 text-blue-600 border-b-2 border-blue-600 font-medium" data-tab="chat">
+                            <span data-translate-key="chatTab">Chat</span>
+                        </button>
+                        <button class="tab-btn py-4 px-6 text-gray-500 hover:text-gray-700 font-medium" data-tab="topics">
+                            <span data-translate-key="topicsTab">Topics</span>
+                        </button>
+                        <button class="tab-btn py-4 px-6 text-gray-500 hover:text-gray-700 font-medium" data-tab="alerts">
+                            <span data-translate-key="alertsTab">Alerts</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Content Area -->
+                <div>
+                    <!-- Chat View -->
+                    <div id="view-chat" class="tab-content p-4">
+                        <!-- Emergency Disclaimer and Language Dropdown -->
+                        <div class="flex items-start gap-4 mb-4">
+                            <!-- Emergency Disclaimer -->
+                            <div class="bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 p-4 rounded-md flex-1 flex items-start" role="alert">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-yellow-500 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.636-1.21 2.852-1.21 3.488 0l6.236 11.878c.636 1.21-.472 2.773-1.744 2.773H3.765c-1.272 0-2.38-1.563-1.744-2.773L8.257 3.099zM10 13a1 1 0 100-2 1 1 0 000 2zm-1-4a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clip-rule="evenodd" /></svg>
+                                <div>
+                                    <p class="font-bold" data-translate-key="emergencyTitle">For medical emergencies, call your local emergency number immediately.</p>
+                                </div>
+                            </div>
+                            <!-- Language Dropdown -->
+                            <div class="relative flex-shrink-0">
+                                <select id="language-dropdown" class="appearance-none bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="en">🇬🇧 English</option>
+                                    <option value="hi">🇮🇳 हिन्दी</option>
+                                    <option value="hn">💬 Hinglish</option>
+                                    <option value="or">🇮🇳 Odia (ଓଡିଆ)</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="chat-messages" class="h-96 overflow-y-auto pr-2 flex flex-col space-y-4">                            <!-- Messages will be appended here -->
+                        </div>
+                        <div id="typing-indicator" class="hidden p-2">
+                          <div class="flex items-start space-x-2">
+                            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M12 6V4m0 16v-2M8 8l1.414-1.414M14.586 14.586L16 16m-2.828-8.486L12 8m-2.828 8.486L8 16"></path></svg>
+                            </div>
+                            <div class="chat-bubble-bot p-3 rounded-lg flex space-x-1.5">
+                                <span></span><span></span><span></span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="mt-4 border-t pt-4">
+                            <!-- Chat Refresh Button -->
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="text-sm font-medium text-gray-700">Chat Conversation</h4>
+                                <button id="chat-refresh-btn" class="flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                    </svg>
+                                    <span>New Chat</span>
+                                </button>
+                            </div>
+                            
+                            <form id="chat-form" class="relative">
+                                <input id="chat-input" type="text" class="w-full pl-4 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition" data-translate-key="chatPlaceholder" placeholder="Ask about health, symptoms, or vaccines...">
+                                <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 bg-blue-600 text-white p-2 rounded-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-transform transform active:scale-95">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11z"/>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Topics View -->
+                    <div id="view-topics" class="tab-content hidden p-4 h-[560px] overflow-y-auto">
+                        <h3 class="text-xl font-semibold mb-4" data-translate-key="browseTopics">Browse Health Topics</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 border rounded-lg">
+                                <h4 class="font-bold" data-translate-key="topic1Title">Vaccination Schedule</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-translate-key="topic1Desc">Information on childhood and adult vaccination schedules.</p>
+                                <button class="ask-ai-btn mt-2 text-sm text-blue-600 font-semibold hover:underline" data-topic="vaccination scheduled">Ask from AI✨</button>
+                                
+                                <div class="ai-topic-output"></div>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <h4 class="font-bold" data-translate-key="topic2Title">Common Cold vs. Flu</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-translate-key="topic2Desc">Understand the differences in symptoms and treatment.</p>
+                                <button class="ask-ai-btn mt-2 text-sm text-blue-600 font-semibold hover:underline" data-topic="different symptoms">Ask from AI✨</button>                               
+                                <div class="ai-topic-output"></div>
+                            </div>
+                           <div class="p-4 border rounded-lg">
+                                <h4 class="font-bold" data-translate-key="topic3Title">Healthy Diet</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-translate-key="topic3Desc">Guidelines for a balanced and nutritious diet.</p>
+                                <button class="ask-ai-btn mt-2 text-sm text-blue-600 font-semibold hover:underline" data-topic="Healthy diet">Ask from AI ✨</button>
+                                <div class="ai-topic-output"></div>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <h4 class="font-bold" data-translate-key="topic4Title">Diabetes Care</h4>
+                                <p class="text-sm text-gray-600 mt-1" data-translate-key="topic4Desc">Tips for managing blood sugar and lifestyle.</p>
+                                <button class="ask-ai-btn mt-2 text-sm text-blue-600 font-semibold hover:underline" data-topic="Diabetes">Ask from AI✨</button>
+                                <div class="ai-topic-output"></div>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <div class="p-4 border rounded-lg">
+    <h4 class="font-bold" data-translate-key="topic5Title">Common issues</h4>
+    <p class="text-sm text-gray-600 mt-1" data-translate-key="topic5Desc">Common Health issues.</p>
+    <ul id="common-issues-list" class="list-disc pl-5 space-y-1 mt-2">
+        <li class="common-issue cursor-pointer text-blue-600 hover:underline" data-issue="Fever">Fever</li>
+        <li class="common-issue cursor-pointer text-blue-600 hover:underline" data-issue="Cough">Cough</li>
+        <li class="common-issue cursor-pointer text-blue-600 hover:underline" data-issue="Headache">Headache</li>
+        <li class="common-issue cursor-pointer text-blue-600 hover:underline" data-issue="Stomach pain">Stomach pain</li>
+        <li class="common-issue cursor-pointer text-blue-600 hover:underline" data-issue="Diarrhea">Diarrhea</li>
+        <!-- Add more as needed -->
+    </ul>
+    <div class="ai-topic-output"></div>
+</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alerts View -->
+                    <div id="view-alerts" class="tab-content hidden p-4 h-[560px] overflow-y-auto">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-semibold" data-translate-key="realTimeAlerts">Real-time Health Alerts</h3>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                <span class="text-sm text-gray-600">Live Updates</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Alert Categories -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="bg-gradient-to-r from-red-50 to-red-100 p-4 rounded-lg border border-red-200">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                                    <h4 class="font-bold text-red-800">Critical Alerts</h4>
+                                </div>
+                                <p class="text-sm text-red-700">High priority health warnings</p>
+                            </div>
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                    <h4 class="font-bold text-blue-800">Health Updates</h4>
+                                </div>
+                                <p class="text-sm text-blue-700">General health information</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <!-- Critical Alert -->
+                            <div class="p-4 border border-red-200 bg-red-50 rounded-lg shadow-sm">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full font-semibold">CRITICAL</span>
+                                            <span class="text-xs text-gray-500">Updated: 15 min ago</span>
+                                        </div>
+                                        <h4 class="font-bold text-red-800 mb-2">🚨 Dengue Outbreak Alert</h4>
+                                        <p class="text-sm text-red-700 mb-2">Increased cases of Dengue reported in your district. 47 new cases in the last 24 hours.</p>
+                                        <div class="text-xs text-red-600">
+                                            <strong>Preventive Measures:</strong> Use mosquito repellent, wear long sleeves, eliminate standing water
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                                            <span class="text-red-600 text-xl">🦟</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Vaccination Alert -->
+                            <div class="p-4 border border-blue-200 bg-blue-50 rounded-lg shadow-sm">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <span class="bg-blue-500 text-white text-xs px-2 py-1 rounded-full font-semibold">INFO</span>
+                                            <span class="text-xs text-gray-500">Updated: 2 hours ago</span>
+                                        </div>
+                                        <h4 class="font-bold text-blue-800 mb-2">💉 Free Vaccination Drive</h4>
+                                        <p class="text-sm text-blue-700 mb-2">Polio vaccination camp scheduled for this Sunday at the local health center.</p>
+                                        <div class="text-xs text-blue-600">
+                                            <strong>Location:</strong> Community Health Center, 9 AM - 5 PM
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                            <span class="text-blue-600 text-xl">💉</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Weather Health Alert -->
+                            <div class="p-4 border border-orange-200 bg-orange-50 rounded-lg shadow-sm">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <span class="bg-orange-500 text-white text-xs px-2 py-1 rounded-full font-semibold">WARNING</span>
+                                            <span class="text-xs text-gray-500">Updated: 30 min ago</span>
+                                        </div>
+                                        <h4 class="font-bold text-orange-800 mb-2">🌡️ Heat Wave Advisory</h4>
+                                        <p class="text-sm text-orange-700 mb-2">Temperature expected to reach 42°C today. High risk of heat stroke and dehydration.</p>
+                                        <div class="text-xs text-orange-600">
+                                            <strong>Stay Safe:</strong> Drink plenty of water, avoid outdoor activities, wear light clothing
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                                            <span class="text-orange-600 text-xl">🌡️</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- COVID-19 Update -->
+                            <div class="p-4 border border-purple-200 bg-purple-50 rounded-lg shadow-sm">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <span class="bg-purple-500 text-white text-xs px-2 py-1 rounded-full font-semibold">UPDATE</span>
+                                            <span class="text-xs text-gray-500">Updated: 1 hour ago</span>
+                                        </div>
+                                        <h4 class="font-bold text-purple-800 mb-2">🦠 COVID-19 Health Update</h4>
+                                        <p class="text-sm text-purple-700 mb-2">New COVID-19 variant detected. Booster shots recommended for high-risk groups.</p>
+                                        <div class="text-xs text-purple-600">
+                                            <strong>Action Required:</strong> Schedule booster vaccination if eligible
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                            <span class="text-purple-600 text-xl">🦠</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Water Quality Alert -->
+                            <div class="p-4 border border-cyan-200 bg-cyan-50 rounded-lg shadow-sm">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <span class="bg-cyan-500 text-white text-xs px-2 py-1 rounded-full font-semibold">ALERT</span>
+                                            <span class="text-xs text-gray-500">Updated: 45 min ago</span>
+                                        </div>
+                                        <h4 class="font-bold text-cyan-800 mb-2">💧 Water Quality Warning</h4>
+                                        <p class="text-sm text-cyan-700 mb-2">Water contamination detected in Sector 5. Boil water before consumption.</p>
+                                        <div class="text-xs text-cyan-600">
+                                            <strong>Affected Areas:</strong> Sector 5, Block A & B
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center">
+                                            <span class="text-cyan-600 text-xl">💧</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mental Health Awareness -->
+                            <div class="p-4 border border-green-200 bg-green-50 rounded-lg shadow-sm">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-2">
+                                            <span class="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-semibold">AWARENESS</span>
+                                            <span class="text-xs text-gray-500">Updated: 3 hours ago</span>
+                                        </div>
+                                        <h4 class="font-bold text-green-800 mb-2">🧠 Mental Health Support</h4>
+                                        <p class="text-sm text-green-700 mb-2">Free mental health counseling available at Community Center every Tuesday.</p>
+                                        <div class="text-xs text-green-600">
+                                            <strong>Contact:</strong> 1800-HELP-NOW (Toll-free)
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                            <span class="text-green-600 text-xl">🧠</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Refresh Button -->
+                        <div class="mt-6 text-center">
+                            <button id="refresh-alerts" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
+                                🔄 Refresh Alerts
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Footer Disclaimer -->
+                <footer class="text-center text-xs text-gray-500 p-4 bg-gray-50 border-t">
+                    <p data-translate-key="footerDisclaimer">This AI assistant provides general health information and should not replace professional medical advice. For medical emergencies, contact your local emergency services immediately.</p>
+                </footer>
+            </div>
+        </main>
+    </div>
+<!-- Add this script before </body> -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // --- Start Chat Button Scroll ---
+    const startBtn = document.getElementById("start-chat-btn");
+    const chatbox = document.getElementById("chatbox");
+    if (startBtn && chatbox) {
+        startBtn.addEventListener("click", function() {
+            chatbox.scrollIntoView({ behavior: "smooth" });
+        });
+    }
+
+    // --- Browse Topics Button ---
+    const browseTopicsBtn = document.getElementById('browse-topics-btn');
+    if (browseTopicsBtn && chatbox) {
+        browseTopicsBtn.addEventListener('click', function() {
+            const topicsTabBtn = document.querySelector('.tab-btn[data-tab="topics"]');
+            if (topicsTabBtn) {
+                topicsTabBtn.click();
+                chatbox.scrollIntoView({ behavior: "smooth" });
+            }
+        });
+    }
+
+    // --- Language Dropdown Logic ---
+    let selectedLang = "en";
+    const languageDropdown = document.getElementById("language-dropdown");
+    if (languageDropdown) {
+        languageDropdown.addEventListener("change", function() {
+            selectedLang = this.value;
+        });
+    }
+
+    // --- Chat Form Logic ---
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.querySelector("#chat-form input, #chat-form textarea");
+    const chatMessages = document.getElementById("chat-messages");
+
+    if (chatForm && chatInput && chatMessages) {
+        chatForm.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const userQuery = chatInput.value.trim();
+            if (!userQuery) return;
+
+            const userMsg = document.createElement("div");
+            userMsg.className = "user-message";
+            const userBubble = document.createElement("div");
+            userBubble.className = "user-bubble";
+            userBubble.textContent = userQuery;
+            userMsg.appendChild(userBubble);
+            chatMessages.appendChild(userMsg);
+
+            chatInput.value = "";
+
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ userQuery, language: selectedLang })
+                });
+                const data = await res.json();
+
+                const botMsg = document.createElement("div");
+                botMsg.className = "flex justify-start mb-4";
+                const botBubble = document.createElement("div");
+                botBubble.className = "bg-gray-100 text-gray-800 px-4 py-3 rounded-lg max-w-xs lg:max-w-2xl shadow-sm";
+                botBubble.innerHTML = data.message || "No response from server.";
+                botMsg.appendChild(botBubble);
+                chatMessages.appendChild(botMsg);
+            } catch (err) {
+                const errMsg = document.createElement("div");
+                errMsg.className = "flex justify-start mb-4";
+                const errBubble = document.createElement("div");
+                errBubble.className = "bg-red-100 text-red-800 px-4 py-3 rounded-lg max-w-xs lg:max-w-2xl shadow-sm border border-red-200";
+                errBubble.textContent = "Error contacting server.";
+                errMsg.appendChild(errBubble);
+                chatMessages.appendChild(errMsg);
+            }
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+    }
+
+    // --- Chat Refresh Button Logic ---
+    const chatRefreshBtn = document.getElementById("chat-refresh-btn");
+    if (chatRefreshBtn && chatMessages) {
+        chatRefreshBtn.addEventListener("click", function() {
+            // Add loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                <span>Clearing...</span>
+            `;
+            this.disabled = true;
+            
+            // Clear chat messages with animation
+            const messages = chatMessages.querySelectorAll('.user-message, .flex.justify-start');
+            messages.forEach((msg, index) => {
+                setTimeout(() => {
+                    msg.style.opacity = '0';
+                    msg.style.transform = 'translateX(-20px)';
+                    setTimeout(() => {
+                        msg.remove();
+                    }, 300);
+                }, index * 50);
+            });
+            
+            // Reset button after animation
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+                
+                // Show success message
+                const successMsg = document.createElement("div");
+                successMsg.className = "fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50";
+                successMsg.textContent = "✅ Chat cleared! Ready for new conversation.";
+                document.body.appendChild(successMsg);
+                
+                // Remove success message after 3 seconds
+                setTimeout(() => {
+                    successMsg.remove();
+                }, 3000);
+                
+                // Scroll to top
+                chatMessages.scrollTop = 0;
+            }, messages.length * 50 + 500);
+        });
+    }
+
+    // --- Ask from AI Button Logic ---
+    // Handle clicks on common issues and show in chat
+document.querySelectorAll('.common-issue').forEach(item => {
+    item.addEventListener('click', async function() {
+        const issue = item.getAttribute('data-issue');
+        // Show user query in chat
+        const chatMessages = document.getElementById("chat-messages");
+        if (chatMessages) {
+            const userMsg = document.createElement("div");
+            userMsg.className = "user-message";
+            const userBubble = document.createElement("div");
+            userBubble.className = "user-bubble";
+            userBubble.textContent = issue;
+            userMsg.appendChild(userBubble);
+            chatMessages.appendChild(userMsg);
+        }
+        // Send to chat API
+        let lang = selectedLang || 'en';
+        try {
+            const res = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ userQuery: issue, language: lang })
+            });
+            const data = await res.json();
+            if (chatMessages) {
+                const botMsg = document.createElement("div");
+                botMsg.className = "flex justify-start mb-4";
+                const botBubble = document.createElement("div");
+                botBubble.className = "bg-gray-100 text-gray-800 px-4 py-3 rounded-lg max-w-xs lg:max-w-2xl shadow-sm";
+                botBubble.innerHTML = data.message || "No response from server.";
+                botMsg.appendChild(botBubble);
+                chatMessages.appendChild(botMsg);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            // Switch to chat tab
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("selected"));
+            document.querySelector('.tab-btn[data-tab="chat"]').classList.add("selected");
+            document.querySelectorAll(".tab-content").forEach(tc => tc.classList.add("hidden"));
+            document.getElementById("view-chat").classList.remove("hidden");
+        } catch (err) {
+            if (chatMessages) {
+                const errMsg = document.createElement("div");
+                errMsg.className = "flex justify-start mb-4";
+                const errBubble = document.createElement("div");
+                errBubble.className = "bg-red-100 text-red-800 px-4 py-3 rounded-lg max-w-xs lg:max-w-2xl shadow-sm border border-red-200";
+                errBubble.textContent = "Error contacting server.";
+                errMsg.appendChild(errBubble);
+                chatMessages.appendChild(errMsg);
+            }
+        }
+    });
+});
+    document.querySelectorAll('.ask-ai-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const topic = btn.getAttribute('data-topic');
+            // Use the selected language from your language selector
+            let lang = selectedLang;
+            // Find or create output div
+            let outputDiv = btn.parentElement.querySelector('.ai-topic-output');
+            if (!outputDiv) {
+                outputDiv = document.createElement('div');
+                outputDiv.className = "ai-topic-output mt-2";
+                btn.parentElement.appendChild(outputDiv);
+            }
+            outputDiv.innerHTML = "Loading...";
+
+            try {
+                const res = await fetch('/api/topic', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, language: lang })
+                });
+                const data = await res.json();
+                outputDiv.innerHTML = data.message || "No response from AI.";
+            } catch (err) {
+                outputDiv.innerHTML = "Error contacting server.";
+            }
+        });
+    });
+
+    // --- Tab Switching Logic ---
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            document.querySelectorAll(".tab-content").forEach(tc => tc.classList.add("hidden"));
+            const tabName = btn.getAttribute("data-tab");
+            document.getElementById("view-" + tabName).classList.remove("hidden");
+        });
+    });
+
+    // --- Refresh Alerts Functionality ---
+    const refreshAlertsBtn = document.getElementById("refresh-alerts");
+    if (refreshAlertsBtn) {
+        refreshAlertsBtn.addEventListener("click", function() {
+            // Add loading state
+            this.innerHTML = "🔄 Refreshing...";
+            this.disabled = true;
+            
+            // Simulate refresh delay
+            setTimeout(() => {
+                // Update timestamps to show "just updated"
+                const timeElements = document.querySelectorAll("#view-alerts .text-xs.text-gray-500");
+                timeElements.forEach(el => {
+                    if (el.textContent.includes("Updated:")) {
+                        el.textContent = "Updated: Just now";
+                    }
+                });
+                
+                // Reset button
+                this.innerHTML = "🔄 Refresh Alerts";
+                this.disabled = false;
+                
+                // Show success message
+                const successMsg = document.createElement("div");
+                successMsg.className = "fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50";
+                successMsg.textContent = "✅ Alerts refreshed successfully!";
+                document.body.appendChild(successMsg);
+                
+                // Remove success message after 3 seconds
+                setTimeout(() => {
+                    successMsg.remove();
+                }, 3000);
+            }, 1500);
+        });
+    }
+});
+</script>
+   
+</body>
+</html>
